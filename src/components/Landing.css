@@ -1,0 +1,150 @@
+/* =========================================
+   LANDING PAGE
+========================================= */
+
+.landing {
+  position: relative;
+
+  min-height: calc(100vh - 100px);
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  text-align: center;
+
+  background-size: cover;
+
+  background-position: center;
+
+  background-repeat: no-repeat;
+}
+
+
+/* =========================================
+   DARK OVERLAY
+========================================= */
+
+.landing-overlay {
+  position: absolute;
+
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  background: rgba(0, 0, 0, 0.50);
+
+  z-index: 1;
+}
+
+
+/* =========================================
+   LANDING CONTENT
+========================================= */
+
+.landing-content {
+  position: relative;
+
+  z-index: 2;
+
+  max-width: 900px;
+
+  padding: 40px 30px;
+
+  color: white;
+}
+
+
+/* =========================================
+   TITLE
+========================================= */
+
+.landing-content h1 {
+  font-size: 4rem;
+
+  margin-bottom: 25px;
+
+  font-weight: 700;
+
+  text-shadow:
+    2px 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+
+/* =========================================
+   DESCRIPTION
+========================================= */
+
+.landing-content p {
+  font-size: 1.3rem;
+
+  line-height: 1.7;
+
+  margin-bottom: 35px;
+
+  text-shadow:
+    1px 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.landing-buttons {
+  display: flex;
+
+  justify-content: center;
+
+  gap: 15px;
+}
+
+
+.landing-buttons .btn {
+  padding: 12px 25px;
+
+  font-size: 1rem;
+
+  border-radius: 5px;
+
+  text-decoration: none;
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 768px) {
+
+  .landing-content h1 {
+    font-size: 2.8rem;
+  }
+
+  .landing-content p {
+    font-size: 1.1rem;
+  }
+
+}
+
+
+@media (max-width: 500px) {
+
+  .landing-content h1 {
+    font-size: 2.2rem;
+  }
+
+  .landing-content p {
+    font-size: 1rem;
+  }
+
+  .landing-buttons {
+    flex-direction: column;
+
+    align-items: center;
+  }
+
+}
