@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { connect } from "react-redux";
 import { setAlert } from "../../actions/alert";
 import PropTypes from "prop-types";
-import authBackground from "../../img/showcase.jpg";
 
 const Login = ({ setAlert }) => {
   const navigate = useNavigate();
@@ -91,25 +90,16 @@ const Login = ({ setAlert }) => {
   };
 
   return (
-    <div>
-
-      <h1 className="large text-primary">
-        Sign In
-      </h1>
+    <div className="auth-card">
+      <h1 className="large text-primary">Sign In</h1>
 
       <p className="lead">
-        <i className="fas fa-user"></i>{" "}
-        Sign into your account
+        <i className="fas fa-user"></i> Sign into your account
       </p>
 
-      <form
-        className="form"
-        onSubmit={onSubmit}
-      >
-
+      <form className="form" onSubmit={onSubmit}>
         {/* EMAIL */}
         <div className="form-group">
-
           <input
             type="email"
             name="email"
@@ -118,12 +108,10 @@ const Login = ({ setAlert }) => {
             onChange={onChange}
             required
           />
-
         </div>
 
         {/* PASSWORD */}
         <div className="form-group">
-
           <input
             type="password"
             name="password"
@@ -132,26 +120,23 @@ const Login = ({ setAlert }) => {
             onChange={onChange}
             required
           />
-
         </div>
 
         {/* LOGIN BUTTON */}
         <input
           type="submit"
           className="btn btn-primary"
+          style={{ width: "100%", padding: "12px", fontSize: "16px", fontWeight: "700", marginRight: 0 }}
           value="Login"
         />
-
       </form>
 
-      <p className="my-1">
+      <p className="auth-footer-text">
         Don't have an account?{" "}
-
-        <Link to="/register">
+        <Link to="/register" className="auth-link">
           Register
         </Link>
       </p>
-
     </div>
   );
 };

@@ -145,6 +145,38 @@ async function callRazorpayCreatePaymentLink(amountInPaise, customer, orderId, r
   return data;
 }
 
+// Helper: Validate items stock in MongoDB Atlas before creating any order
+async function validateStock(items) {
+  for (const item of items) {
+    const bookId = item._id || item.book;
+    if (!bookId) continue;
+
+    const bookDoc = await Book.findById(bookId);
+    if (!bookDoc) {
+      const err = new Error(`Book "${item.title || "Unknown"}" was not found in catalog.`);
+      err.statusCode = 404;
+      throw err;
+    }
+
+    const availableStock = bookDoc.stock !== undefined ? Number(bookDoc.stock) : 10;
+    const requestedQty = Number(item.quantity) || 1;
+
+    if (availableStock <= 0) {
+      const err = new Error(`"${bookDoc.title}" is currently out of stock.`);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    if (requestedQty > availableStock) {
+      const err = new Error(
+        `Insufficient stock for "${bookDoc.title}". You requested ${requestedQty}, but only ${availableStock} are available in stock.`
+      );
+      err.statusCode = 400;
+      throw err;
+    }
+  }
+}
+
 // ==========================================
 // CREATE ORDER (FOR RAZORPAY POPUP)
 // POST /api/payment/create-order
@@ -175,6 +207,9 @@ router.post("/create-order", auth, async (req, res) => {
     if (!calculatedTotal || calculatedTotal <= 0) {
       return res.status(400).json({ message: "Invalid order amount" });
     }
+
+    // 0. Validate that items are available in stock
+    await validateStock(items);
 
     const amountInPaise = Math.round(calculatedTotal * 100);
     const receipt = `rcpt_${Date.now()}_${req.user._id.toString().slice(-4)}`;
@@ -253,6 +288,9 @@ router.post("/create-order", auth, async (req, res) => {
       isDemo: false
     });
   } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     console.error("Create order error:", error);
     res.status(500).json({ message: "Server error creating order" });
   }
@@ -288,6 +326,9 @@ router.post("/create-payment-link", auth, async (req, res) => {
     if (!calculatedTotal || calculatedTotal <= 0) {
       return res.status(400).json({ message: "Invalid order amount" });
     }
+
+    // 0. Validate stock in MongoDB Atlas
+    await validateStock(items);
 
     const amountInPaise = Math.round(calculatedTotal * 100);
 
@@ -365,6 +406,9 @@ router.post("/create-payment-link", auth, async (req, res) => {
       message: "Redirecting to official Razorpay website"
     });
   } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     console.error("Create payment link error:", error);
     res.status(500).json({ message: "Server error creating payment redirect link" });
   }
@@ -557,6 +601,9 @@ router.post("/create-amazon-order", auth, async (req, res) => {
       return res.status(400).json({ message: "Invalid order amount" });
     }
 
+    // 0. Validate stock in MongoDB Atlas
+    await validateStock(items);
+
     const orderItems = items.map((item) => ({
       book: item._id || item.book,
       title: item.title,
@@ -597,6 +644,9 @@ router.post("/create-amazon-order", auth, async (req, res) => {
       redirectUrl: `/checkout/amazon-pay?orderId=${order._id}&amount=${calculatedTotal}`
     });
   } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     console.error("Create Amazon order error:", error);
     res.status(500).json({ message: "Server error creating Amazon Pay order" });
   }

@@ -194,7 +194,7 @@ const Profile = () => {
       <div className="orders-dashboard-section">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "15px" }}>
           <h2 style={{ margin: 0 }}>☁️ Cloud Orders & Payment History</h2>
-          <span style={{ fontSize: "12px", background: "#e0f2fe", color: "#0369a1", padding: "4px 10px", borderRadius: "12px", fontWeight: "600" }}>
+          <span style={{ fontSize: "12.5px", background: "rgba(37, 99, 235, 0.22)", border: "1px solid rgba(59, 130, 246, 0.4)", color: "#93c5fd", padding: "5px 12px", borderRadius: "14px", fontWeight: "700" }}>
             ⚡ Synced with MongoDB Atlas Cloud
           </span>
         </div>
@@ -229,7 +229,7 @@ const Profile = () => {
                     <div>
                       <h3>
                         Order #{order._id.slice(-8).toUpperCase()}
-                        <span style={{ fontSize: "11px", background: "#f1f5f9", color: "#475569", padding: "2px 6px", borderRadius: "4px", marginLeft: "8px", fontWeight: "normal" }}>
+                        <span style={{ fontSize: "11.5px", background: "#1e293b", color: "#93c5fd", border: "1px solid #334155", padding: "2px 8px", borderRadius: "4px", marginLeft: "8px", fontWeight: "600" }}>
                           Cloud DB
                         </span>
                       </h3>

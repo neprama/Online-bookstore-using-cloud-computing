@@ -104,6 +104,25 @@ const Cart = () => {
       navigate("/login");
       return;
     }
+
+    // Verify stock availability for all cart items
+    for (const item of cartItems) {
+      const available = item.stock !== undefined ? Number(item.stock) : 10;
+      if (available <= 0) {
+        dispatch(setAlert(`"${item.title}" is out of stock. Please remove it to proceed.`, "danger"));
+        return;
+      }
+      if (item.quantity > available) {
+        dispatch(
+          setAlert(
+            `Quantity for "${item.title}" (${item.quantity}) exceeds available stock (${available} copies). Please adjust quantity.`,
+            "danger"
+          )
+        );
+        return;
+      }
+    }
+
     setPaymentMode(preferredMode);
     setCheckoutError("");
     setIsAuthError(false);
@@ -405,7 +424,7 @@ const Cart = () => {
           contact: shippingAddress.phone
         },
         theme: {
-          color: "#2c3e50"
+          color: "#2563eb"
         },
         modal: {
           ondismiss: function () {
@@ -473,22 +492,45 @@ const Cart = () => {
                   <p>
                     <strong>Price:</strong> ₹{item.price || 0}
                   </p>
+                  <p style={{ margin: "4px 0 8px", fontSize: "13px", fontWeight: "700", color: (item.stock ?? 10) > 2 ? "#4ade80" : "#fbbf24" }}>
+                    {(item.stock ?? 10) > 0 ? `In Stock: ${item.stock ?? 10} available` : "Out of Stock"}
+                  </p>
 
                   <div className="quantity">
                     <button
+                      type="button"
                       onClick={() => dispatch(decreaseQuantity(item._id))}
                     >
                       −
                     </button>
                     <span>{item.quantity}</span>
                     <button
-                      onClick={() => dispatch(increaseQuantity(item._id))}
+                      type="button"
+                      onClick={() => {
+                        const max = item.stock !== undefined ? Number(item.stock) : 10;
+                        if (item.quantity >= max) {
+                          dispatch(setAlert(`Cannot add more. Only ${max} copies available in stock!`, "danger"));
+                        } else {
+                          dispatch(increaseQuantity(item._id));
+                        }
+                      }}
+                      disabled={item.quantity >= (item.stock !== undefined ? Number(item.stock) : 10)}
+                      style={{
+                        cursor: item.quantity >= (item.stock !== undefined ? Number(item.stock) : 10) ? "not-allowed" : "pointer",
+                        opacity: item.quantity >= (item.stock !== undefined ? Number(item.stock) : 10) ? 0.4 : 1
+                      }}
+                      title={item.quantity >= (item.stock !== undefined ? Number(item.stock) : 10) ? "Maximum available stock reached" : "Increase quantity"}
                     >
                       +
                     </button>
+                    {item.quantity >= (item.stock !== undefined ? Number(item.stock) : 10) && (
+                      <span style={{ fontSize: "12px", color: "#f87171", fontWeight: "700", marginLeft: "6px" }}>
+                        (Max stock)
+                      </span>
+                    )}
                   </div>
 
-                  <div style={{ display: "flex", gap: "8px", marginTop: "8px", alignItems: "center" }}>
+                  <div style={{ display: "flex", gap: "12px", marginTop: "8px", alignItems: "center" }}>
                     <button
                       className="remove-btn"
                       onClick={() => dispatch(removeFromCart(item._id))}
@@ -501,8 +543,8 @@ const Cart = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{
-                        fontSize: "12px",
-                        color: "#007185",
+                        fontSize: "13px",
+                        color: "#60a5fa",
                         fontWeight: "600",
                         textDecoration: "underline"
                       }}
@@ -565,7 +607,11 @@ const Cart = () => {
               padding: "11px",
               fontSize: "14px",
               fontWeight: "600",
-              cursor: "pointer"
+              cursor: "pointer",
+              background: "#2563eb",
+              border: "1px solid #3b82f6",
+              borderRadius: "6px",
+              boxShadow: "0 4px 12px rgba(37, 99, 235, 0.35)"
             }}
           >
             ⚡ Pay with Razorpay (₹{total.toFixed(2)})
@@ -591,8 +637,8 @@ const Cart = () => {
           <div className="checkout-modal">
             <div className="checkout-modal-header">
               <div>
-                <h2 style={{ margin: 0 }}>☁️ Cloud Checkout & Payment</h2>
-                <span style={{ fontSize: "12px", color: "#64748b" }}>
+                <h2 style={{ margin: 0, color: "#ffffff" }}>☁️ Cloud Checkout & Payment</h2>
+                <span style={{ fontSize: "13px", color: "#cbd5e1" }}>
                   Orders & payment transactions saved in MongoDB Atlas Cloud
                 </span>
               </div>
@@ -615,7 +661,7 @@ const Cart = () => {
                       💡 <strong>Why this happened:</strong> Razorpay's authentication rejected the API keys. In <code>server/.env</code>, the keys are either empty or using placeholders (e.g. <code>rzp_test_yourKeyIdHere</code>).
                     </p>
                     <p style={{ margin: "6px 0 2px" }}>
-                      👉 <strong>Instant Solution:</strong> Switch to <strong>"Demo / Sandbox Mode"</strong> below to test complete checkout right now, or generate free keys at <a href="https://dashboard.razorpay.com/app/keys" target="_blank" rel="noreferrer" style={{ textDecoration: "underline", color: "#1d4ed8" }}>Razorpay Dashboard</a>.
+                      👉 <strong>Instant Solution:</strong> Switch to <strong>"Demo / Sandbox Mode"</strong> below to test complete checkout right now, or generate free keys at <a href="https://dashboard.razorpay.com/app/keys" target="_blank" rel="noreferrer" style={{ textDecoration: "underline", color: "#93c5fd" }}>Razorpay Dashboard</a>.
                     </p>
                   </div>
                 )}
@@ -625,7 +671,7 @@ const Cart = () => {
             <form onSubmit={handlePayment} className="checkout-form">
               {/* PAYMENT OPTION SELECTOR */}
               <div style={{ marginBottom: "18px" }}>
-                <label style={{ display: "block", marginBottom: "8px", fontWeight: "700" }}>
+                <label style={{ display: "block", marginBottom: "8px", fontWeight: "700", color: "#ffffff" }}>
                   Select How You Want to Pay:
                 </label>
 
@@ -635,9 +681,9 @@ const Cart = () => {
                     style={{
                       flex: "1 1 100%",
                       padding: "12px",
-                      border: paymentMode === "amazon" ? "2px solid #ff9900" : "1px solid #cbd5e1",
+                      border: paymentMode === "amazon" ? "2px solid #f59e0b" : "1px solid #334155",
                       borderRadius: "8px",
-                      background: paymentMode === "amazon" ? "#fffbf2" : "#ffffff",
+                      background: paymentMode === "amazon" ? "rgba(245, 158, 11, 0.12)" : "#06090e",
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
@@ -651,16 +697,16 @@ const Cart = () => {
                       value="amazon"
                       checked={paymentMode === "amazon"}
                       onChange={() => setPaymentMode("amazon")}
-                      style={{ accentColor: "#ff9900" }}
+                      style={{ accentColor: "#f59e0b", width: "auto" }}
                     />
                     <div style={{ flex: 1 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        <strong style={{ color: "#0f1111", fontSize: "15px" }}>🟡 Amazon Pay</strong>
-                        <span style={{ fontSize: "11px", background: "#ff9900", color: "#111", padding: "1px 6px", borderRadius: "4px", fontWeight: "700" }}>
+                        <strong style={{ color: "#ffffff", fontSize: "15px" }}>🟡 Amazon Pay</strong>
+                        <span style={{ fontSize: "11px", background: "#f59e0b", color: "#0f1111", padding: "2px 6px", borderRadius: "4px", fontWeight: "700" }}>
                           Direct Redirect & Return
                         </span>
                       </div>
-                      <span style={{ display: "block", fontSize: "12px", color: "#565959", marginTop: "2px" }}>
+                      <span style={{ display: "block", fontSize: "12.5px", color: "#cbd5e1", marginTop: "3px" }}>
                         Redirects directly to Amazon to pay (Balance, UPI, Cards) & returns to BookStore
                       </span>
                     </div>
@@ -671,9 +717,9 @@ const Cart = () => {
                     style={{
                       flex: "1 1 calc(50% - 5px)",
                       padding: "10px",
-                      border: paymentMode === "popup" ? "2px solid #2c3e50" : "1px solid #cbd5e1",
+                      border: paymentMode === "popup" ? "2px solid #3b82f6" : "1px solid #334155",
                       borderRadius: "8px",
-                      background: paymentMode === "popup" ? "#f1f5f9" : "#ffffff",
+                      background: paymentMode === "popup" ? "rgba(37, 99, 235, 0.16)" : "#06090e",
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
@@ -686,10 +732,11 @@ const Cart = () => {
                       value="popup"
                       checked={paymentMode === "popup"}
                       onChange={() => setPaymentMode("popup")}
+                      style={{ width: "auto" }}
                     />
                     <div>
-                      <strong>⚡ Razorpay Popup</strong>
-                      <span style={{ display: "block", fontSize: "12px", color: "#64748b" }}>
+                      <strong style={{ color: "#ffffff" }}>⚡ Razorpay Popup</strong>
+                      <span style={{ display: "block", fontSize: "12px", color: "#cbd5e1" }}>
                         Pay inside this webpage
                       </span>
                     </div>
@@ -700,9 +747,9 @@ const Cart = () => {
                     style={{
                       flex: "1 1 calc(50% - 5px)",
                       padding: "10px",
-                      border: paymentMode === "redirect" ? "2px solid #2c3e50" : "1px solid #cbd5e1",
+                      border: paymentMode === "redirect" ? "2px solid #3b82f6" : "1px solid #334155",
                       borderRadius: "8px",
-                      background: paymentMode === "redirect" ? "#f1f5f9" : "#ffffff",
+                      background: paymentMode === "redirect" ? "rgba(37, 99, 235, 0.16)" : "#06090e",
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
@@ -715,10 +762,11 @@ const Cart = () => {
                       value="redirect"
                       checked={paymentMode === "redirect"}
                       onChange={() => setPaymentMode("redirect")}
+                      style={{ width: "auto" }}
                     />
                     <div>
-                      <strong>🌐 Razorpay Website</strong>
-                      <span style={{ display: "block", fontSize: "12px", color: "#64748b" }}>
+                      <strong style={{ color: "#ffffff" }}>🌐 Razorpay Website</strong>
+                      <span style={{ display: "block", fontSize: "12px", color: "#cbd5e1" }}>
                         Redirect to Razorpay
                       </span>
                     </div>
@@ -729,10 +777,10 @@ const Cart = () => {
               {/* DEMO SANDBOX TOGGLE */}
               <div
                 style={{
-                  background: "#f8fafc",
+                  background: "#06090e",
                   padding: "10px 14px",
                   borderRadius: "8px",
-                  border: "1px dashed #94a3b8",
+                  border: "1px dashed #475569",
                   marginBottom: "16px",
                   display: "flex",
                   alignItems: "center",
@@ -740,10 +788,10 @@ const Cart = () => {
                 }}
               >
                 <div>
-                  <span style={{ fontSize: "13px", fontWeight: "600", color: "#334155" }}>
+                  <span style={{ fontSize: "13.5px", fontWeight: "700", color: "#f8fafc" }}>
                     🧪 Sandbox / Demo Simulation
                   </span>
-                  <p style={{ margin: "2px 0 0", fontSize: "11px", color: "#64748b" }}>
+                  <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#cbd5e1" }}>
                     Enables full checkout even without Razorpay live keys
                   </p>
                 </div>
@@ -858,8 +906,8 @@ const Cart = () => {
                   type="submit"
                   className="btn btn-primary pay-now-btn"
                   style={{
-                    backgroundColor: paymentMode === "amazon" ? "#ffd814" : "#2c3e50",
-                    borderColor: paymentMode === "amazon" ? "#fcd200" : "#2c3e50",
+                    backgroundColor: paymentMode === "amazon" ? "#ffd814" : "#2563eb",
+                    borderColor: paymentMode === "amazon" ? "#fcd200" : "#3b82f6",
                     color: paymentMode === "amazon" ? "#0f1111" : "#ffffff",
                     fontWeight: "700"
                   }}

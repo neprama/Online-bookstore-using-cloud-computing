@@ -25,6 +25,7 @@ import AmazonPayPage from "./components/cart/AmazonPayPage";
 // ==========================================
 
 import Navbar from "./components/layout/Navbar";
+import Footer from "./components/layout/Footer";
 import Alert from "./components/layout/Alert";
 import CursorGlow from "./components/layout/CursorGlow";
 
@@ -181,6 +182,8 @@ const App = () => {
             </Routes>
 
           </section>
+
+          <Footer />
 
         </Fragment>
 

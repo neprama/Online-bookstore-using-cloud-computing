@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { connect } from "react-redux";
 import { setAlert } from "../../actions/alert";
@@ -130,25 +130,16 @@ const Register = ({ setAlert }) => {
   };
 
   return (
-    <Fragment>
-
-      <h1 className="large text-primary">
-        Sign Up
-      </h1>
+    <div className="auth-card">
+      <h1 className="large text-primary">Sign Up</h1>
 
       <p className="lead">
-        <i className="fas fa-user"></i>{" "}
-        Create Your Account
+        <i className="fas fa-user"></i> Create Your Account
       </p>
 
-      <form
-        className="form"
-        onSubmit={onSubmit}
-      >
-
+      <form className="form" onSubmit={onSubmit}>
         {/* NAME */}
         <div className="form-group">
-
           <input
             type="text"
             placeholder="Name"
@@ -157,12 +148,10 @@ const Register = ({ setAlert }) => {
             onChange={onChange}
             required
           />
-
         </div>
 
         {/* EMAIL */}
         <div className="form-group">
-
           <input
             type="email"
             placeholder="Email Address"
@@ -171,18 +160,10 @@ const Register = ({ setAlert }) => {
             onChange={onChange}
             required
           />
-
-          <small className="form-text">
-            This site uses Gravatar, so if you
-            want a profile image, use a
-            Gravatar email.
-          </small>
-
         </div>
 
         {/* PASSWORD */}
         <div className="form-group">
-
           <input
             type="password"
             placeholder="Password"
@@ -192,12 +173,10 @@ const Register = ({ setAlert }) => {
             minLength="6"
             required
           />
-
         </div>
 
         {/* CONFIRM PASSWORD */}
         <div className="form-group">
-
           <input
             type="password"
             placeholder="Confirm Password"
@@ -207,26 +186,24 @@ const Register = ({ setAlert }) => {
             minLength="6"
             required
           />
-
         </div>
 
         {/* SUBMIT */}
         <input
           type="submit"
           className="btn btn-primary"
+          style={{ width: "100%", padding: "12px", fontSize: "16px", fontWeight: "700", marginRight: 0 }}
           value="Register"
         />
-
       </form>
 
-      <p className="my-1">
+      <p className="auth-footer-text">
         Already have an account?{" "}
-        <Link to="/login">
+        <Link to="/login" className="auth-link">
           Sign In
         </Link>
       </p>
-
-    </Fragment>
+    </div>
   );
 };
 

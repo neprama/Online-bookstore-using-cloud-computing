@@ -65,6 +65,11 @@ const BookSchema = new mongoose.Schema(
     amazonUrl: {
       type: String,
       default: ""
+    },
+
+    genre: {
+      type: String,
+      default: "Fiction"
     }
   },
   {
