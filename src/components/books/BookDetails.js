@@ -5,6 +5,7 @@ import { addToCart } from "../../reducers/cart";
 import { getAmazonBookUrl } from "../../utils/amazonLinks";
 import { getBookCoverUrl, handleBookImageError } from "../../utils/bookCovers";
 import { getGenreBadgeStyle } from "../../utils/genres";
+import { apiUrl } from "../../utils/api";
 import "./BookDetails.css";
 
 const REVIEWS_PER_PAGE = 5;
@@ -31,7 +32,7 @@ const BookDetails = () => {
     const fetchBook = async () => {
       try {
         setLoading(true);
-        const response = await fetch(`http://localhost:5000/api/books/${id}`);
+        const response = await fetch(apiUrl(`/api/books/${id}`));
         const data = await response.json();
 
         if (!response.ok) {
@@ -68,7 +69,7 @@ const BookDetails = () => {
     try {
       setLoadingReviews(true);
       const response = await fetch(
-        `http://localhost:5000/api/books/${id}/reviews?page=${nextPage}&limit=${REVIEWS_PER_PAGE}`
+        apiUrl(`/api/books/${id}/reviews?page=${nextPage}&limit=${REVIEWS_PER_PAGE}`)
       );
       const data = await response.json();
 

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { clearCart } from "../../reducers/cart";
 import { setAlert } from "../../actions/alert";
+import { apiUrl } from "../../utils/api";
 
 const RazorpayHostedPage = () => {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ const RazorpayHostedPage = () => {
 
       const paymentId = `pay_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
-      const response = await fetch("http://localhost:5000/api/payment/complete-hosted", {
+      const response = await fetch(apiUrl("/api/payment/complete-hosted"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

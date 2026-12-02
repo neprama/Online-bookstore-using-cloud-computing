@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { connect } from "react-redux";
 import { setAlert } from "../../actions/alert";
 import PropTypes from "prop-types";
+import { apiUrl } from "../../utils/api";
 
 const Login = ({ setAlert }) => {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ const Login = ({ setAlert }) => {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/login",
+        apiUrl("/api/auth/login"),
         {
           method: "POST",
 

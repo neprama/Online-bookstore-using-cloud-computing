@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { clearCart } from "../../reducers/cart";
 import { getBookCoverUrl, handleBookImageError } from "../../utils/bookCovers";
+import { apiUrl } from "../../utils/api";
 import "./Profile.css";
 
 const Profile = () => {
@@ -41,7 +42,7 @@ const Profile = () => {
       }
 
       if (redirectedOrderId && provider !== "amazon_pay") {
-        fetch("http://localhost:5000/api/payment/complete-hosted", {
+        fetch(apiUrl("/api/payment/complete-hosted"), {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -60,7 +61,7 @@ const Profile = () => {
     // Fetch user profile
     const getProfile = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/auth/me", {
+        const response = await fetch(apiUrl("/api/auth/me"), {
           method: "GET",
           headers: {
             "x-auth-token": token
@@ -87,7 +88,7 @@ const Profile = () => {
     // Fetch user orders
     const getOrders = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/orders/my", {
+        const response = await fetch(apiUrl("/api/orders/my"), {
           method: "GET",
           headers: {
             "x-auth-token": token

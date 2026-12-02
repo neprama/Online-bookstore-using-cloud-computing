@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { clearCart } from "../../reducers/cart";
 import { setAlert } from "../../actions/alert";
+import { apiUrl } from "../../utils/api";
 
 const AmazonPayPage = () => {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ const AmazonPayPage = () => {
         .toUpperCase()}`;
 
       // Complete order on backend
-      const response = await fetch("http://localhost:5000/api/payment/complete-amazon-order", {
+      const response = await fetch(apiUrl("/api/payment/complete-amazon-order"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

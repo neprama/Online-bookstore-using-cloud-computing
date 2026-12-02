@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import BookCard from "./BookCard";
+import { apiUrl } from "../../utils/api";
 import "./Books.css";
 
 const Books = () => {
@@ -48,7 +49,7 @@ const Books = () => {
           params.set("genre", genreFilter);
         }
 
-        const response = await fetch(`http://localhost:5000/api/books?${params.toString()}`);
+        const response = await fetch(apiUrl(`/api/books?${params.toString()}`));
         const text = await response.text();
         let data;
         try {
@@ -75,7 +76,7 @@ const Books = () => {
           (err.message && err.message.toLowerCase().includes("failed to fetch"));
         setError(
           isNetworkError
-            ? "Cannot reach backend server at http://localhost:5000. Please start the backend server (cd server && npm start) and try again."
+            ? "Cannot reach the bookstore backend server. Please verify the server is running and try again."
             : err.message || "Unable to load books from server."
         );
       } finally {

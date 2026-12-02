@@ -372,7 +372,12 @@ router.post("/create-payment-link", auth, async (req, res) => {
     }
 
     // Call Real Razorpay Payment Links API (https://rzp.io/...)
-    const returnUrl = `http://localhost:3000/profile?payment_status=success&order_id=${order._id}`;
+    const clientOrigin = (
+      process.env.CLIENT_URL ||
+      req.headers.origin ||
+      "http://localhost:3000"
+    ).replace(/\/$/, "");
+    const returnUrl = `${clientOrigin}/profile?payment_status=success&order_id=${order._id}`;
 
     let linkData;
     try {

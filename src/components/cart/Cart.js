@@ -12,6 +12,7 @@ import { setAlert } from "../../actions/alert";
 import { loadRazorpay } from "../../utils/loadRazorpay";
 import { getAmazonBookUrl } from "../../utils/amazonLinks";
 import { getBookCoverUrl, handleBookImageError } from "../../utils/bookCovers";
+import { apiUrl } from "../../utils/api";
 
 const parseResponseJson = async (res) => {
   const text = await res.text();
@@ -65,7 +66,7 @@ const Cart = () => {
       }
 
       // Check if backend has placeholder keys safely
-      fetch("http://localhost:5000/api/payment/key")
+      fetch(apiUrl("/api/payment/key"))
         .then((res) => {
           const contentType = res.headers.get("content-type");
           if (res.ok && contentType && contentType.includes("application/json")) {
@@ -161,7 +162,7 @@ const Cart = () => {
     // =========================================================================
     if (paymentMode === "amazon" && useDemoMode) {
       try {
-        const res = await fetch("http://localhost:5000/api/payment/create-amazon-order", {
+        const res = await fetch(apiUrl("/api/payment/create-amazon-order"), {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -197,7 +198,7 @@ const Cart = () => {
     // =========================================================================
     if (paymentMode === "redirect") {
       try {
-        const res = await fetch("http://localhost:5000/api/payment/create-payment-link", {
+        const res = await fetch(apiUrl("/api/payment/create-payment-link"), {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -243,7 +244,7 @@ const Cart = () => {
     // =========================================================================
     try {
       // 1. Request backend to create Order
-      const res = await fetch("http://localhost:5000/api/payment/create-order", {
+      const res = await fetch(apiUrl("/api/payment/create-order"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -277,7 +278,7 @@ const Cart = () => {
         );
 
         if (confirmSim) {
-          const verifyRes = await fetch("http://localhost:5000/api/payment/verify", {
+          const verifyRes = await fetch(apiUrl("/api/payment/verify"), {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -377,7 +378,7 @@ const Cart = () => {
         handler: async function (response) {
           try {
             const verifyRes = await fetch(
-              "http://localhost:5000/api/payment/verify",
+              apiUrl("/api/payment/verify"),
               {
                 method: "POST",
                 headers: {

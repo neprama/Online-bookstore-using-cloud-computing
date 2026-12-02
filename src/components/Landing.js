@@ -2,6 +2,7 @@ import React, { useState, useEffect, Fragment } from "react";
 import { Link } from "react-router-dom";
 import BookCard from "./books/BookCard";
 import { GENRES } from "../utils/genres";
+import { apiUrl } from "../utils/api";
 import "./Landing.css";
 import showcase from "../img/showcase.jpg";
 
@@ -22,8 +23,8 @@ const Landing = () => {
       setLoading(true);
 
       const [featRes, newRes] = await Promise.all([
-        fetch("http://localhost:5000/api/books?limit=10&featured=true"),
-        fetch("http://localhost:5000/api/books?limit=10&sort=newest")
+        fetch(apiUrl("/api/books?limit=10&featured=true")),
+        fetch(apiUrl("/api/books?limit=10&sort=newest"))
       ]);
 
       const featText = await featRes.text();
@@ -53,7 +54,7 @@ const Landing = () => {
         (err.message && err.message.toLowerCase().includes("failed to fetch"));
       setBooksError(
         isNetworkError
-          ? "Cannot reach backend server at http://localhost:5000. Start the backend server (cd server && npm start) and try again."
+          ? "Cannot reach the bookstore backend server. Please verify the server is running and try again."
           : err.message || "Unable to load books from server."
       );
     } finally {
@@ -74,7 +75,7 @@ const Landing = () => {
           selectedGenre === "All"
             ? "limit=10"
             : `genre=${encodeURIComponent(selectedGenre)}&limit=100`;
-        const res = await fetch(`http://localhost:5000/api/books?${query}`);
+        const res = await fetch(apiUrl(`/api/books?${query}`));
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data)) {
